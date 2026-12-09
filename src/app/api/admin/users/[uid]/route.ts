@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 
-import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin"
+import { getAdminDb } from "@/lib/firebase/admin"
+import { getAdminAuth } from "@/lib/firebase/admin-auth"
 import { getAdminApiErrorResponse } from "@/lib/auth/admin-api"
 import {
   updateUserPayloadSchema,

@@ -5,11 +5,9 @@ import {
   initializeApp,
   type App,
 } from "firebase-admin/app"
-import { getAuth, type Auth } from "firebase-admin/auth"
 import { getFirestore, type Firestore } from "firebase-admin/firestore"
 
 let cachedApp: App | null = null
-let cachedAuth: Auth | null = null
 let cachedDb: Firestore | null = null
 
 /**
@@ -99,13 +97,6 @@ export function getAdminApp(): App {
     cachedApp = initAdminApp()
   }
   return cachedApp
-}
-
-export function getAdminAuth(): Auth {
-  if (!cachedAuth) {
-    cachedAuth = getAuth(getAdminApp())
-  }
-  return cachedAuth
 }
 
 export function getAdminDb(): Firestore {
