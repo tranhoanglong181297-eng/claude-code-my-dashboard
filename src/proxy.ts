@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
-import { auth } from "./auth"
+import NextAuth from "next-auth"
+
+import { authConfig } from "./auth.config"
 import { hasAdminAccess } from "./lib/auth/permissions"
+
+// Bản NextAuth nhẹ: chỉ giải mã cookie JWT, không gọi Firestore.
+const { auth } = NextAuth(authConfig)
 
 export async function proxy(request: NextRequest) {
   const isApiRoute = request.nextUrl.pathname.startsWith("/api/")

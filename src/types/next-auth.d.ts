@@ -22,5 +22,6 @@ declare module "next-auth/jwt" {
     uid?: string
     roles?: string[]
     isAdmin?: boolean
+    authCheckedAt?: number
   }
 }

@@ -46,6 +46,9 @@ async function verifyFirebaseIdToken(idToken: string) {
   }
 }
 
+// Chỉ đọc lại quyền từ Firestore sau mỗi khoảng này (lưu mốc trong JWT).
+const AUTHZ_REFRESH_MS = 10 * 60 * 1000
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   providers: [
@@ -85,12 +88,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger }) {
       if (user) {
         token.uid = user.id
         token.roles = user.roles
         token.isAdmin = user.isAdmin
-      } else if (token.uid) {
+        token.authCheckedAt = Date.now()
+      } else if (
+        token.uid &&
+        (trigger === "update" ||
+          !token.authCheckedAt ||
+          Date.now() - token.authCheckedAt > AUTHZ_REFRESH_MS)
+      ) {
         const authorization = await getUserAuthorization(
           token.uid,
           token.email,
@@ -98,6 +107,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         )
         token.roles = authorization.roles
         token.isAdmin = authorization.isAdmin
+        token.authCheckedAt = Date.now()
       }
       return token
     },
